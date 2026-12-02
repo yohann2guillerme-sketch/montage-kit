@@ -52,6 +52,7 @@ textarea:focus,input:focus,.chip:focus-visible,.btn:focus-visible,.drop:focus-wi
 .msg.bad{background:var(--bad-bg);color:var(--bad)}
 .bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--vif);transition:width .3s}
+.thumb.petite{outline:2px solid #ffb020;outline-offset:-2px}
 .avance{display:flex;flex-direction:column;gap:6px;margin:4px 0}
 .avance-ligne{display:flex;justify-content:space-between;gap:10px;font-size:.9rem}
 .avance-ligne b{color:var(--vif);font-variant-numeric:tabular-nums}
@@ -329,7 +330,20 @@ function drawThumbs(){
     x.onclick=()=>{URL.revokeObjectURL(p.url);picked.splice(i,1);drawThumbs();};
     const s=document.createElement("span"); s.textContent=p.kind==="video"?"vidéo":"photo";
     d.append(m,x,s); t.append(d);
+    // HD : une source sous 1080 px (petit côté) donnera une vidéo moins nette : on le dit tout de suite
+    const taille=()=>{ const w=m.naturalWidth||m.videoWidth, h=m.naturalHeight||m.videoHeight; if(!w||!h) return;
+      p.petite=Math.min(w,h)<1080; p.cote=Math.min(w,h);
+      if(p.petite){ d.classList.add("petite"); s.textContent=(p.kind==="video"?"vidéo":"photo")+" · "+Math.min(w,h)+" px"; }
+      alerteQualite(); };
+    if(p.kind==="video") m.addEventListener("loadedmetadata",taille,{once:true}); else if(m.complete) taille(); else m.addEventListener("load",taille,{once:true});
   });
+  alerteQualite();
+}
+function alerteQualite(){
+  const petites=picked.filter(p=>p.petite); let q=$("qualite-msg");
+  if(!q){ q=document.createElement("p"); q.id="qualite-msg"; q.className="msg info"; $("thumbs").after(q); }
+  q.hidden=!petites.length;
+  q.textContent = petites.length ? (petites.length===1?"Un fichier est":"Des fichiers sont")+" en basse définition (moins de 1080 px de large) : la vidéo sera moins nette. Si tu peux, envoie l'original (AirDrop, câble ou « Taille réelle »)." : "";
 }
 $("files").addEventListener("change",e=>{addFiles(e.target.files); e.target.value="";});
 const drop=$("drop");
@@ -925,8 +939,22 @@ function onglet(nom){
   for(const k in VUES){ $("tab-"+k).setAttribute("aria-selected", String(k===nom)); $(VUES[k]).hidden = k!==nom; }
   $("sous-titre").hidden = nom!=="montages";
   try{ localStorage.setItem("atelier-onglet", nom); }catch(e){}
+  if(nom==="videos") vuesPretes();
   window.scrollTo({top:0});
 }
+/* Vidéo finie pendant que la page est ouverte : le titre de l'onglet le dit, jusqu'à ce qu'on ouvre « Mes vidéos ». */
+let statutsVus=null, nouvellesPretes=0;
+function suivrePretes(liste){
+  const avant=statutsVus; statutsVus=Object.fromEntries(liste.map(j=>[j.id,j.statut]));
+  if(!avant) return;
+  const n=liste.filter(j=>j.statut==="terminee" && avant[j.id] && avant[j.id]!=="terminee").length;
+  if(!n) return;
+  nouvellesPretes+=n;
+  if($(VUES.videos).hidden || document.hidden) document.title=`(${nouvellesPretes}) Vidéo prête · Atelier montage`;
+  else vuesPretes();
+}
+function vuesPretes(){ nouvellesPretes=0; document.title="Atelier montage"; }
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden && !$(VUES.videos).hidden) vuesPretes(); });
 for(const k in VUES) $("tab-"+k).onclick=()=>onglet(k);
 try{ onglet(localStorage.getItem("atelier-onglet")||"montages"); }catch(e){}
 dessinerChoix(); dessinerIdentites();
@@ -1212,7 +1240,7 @@ $("tout-installer").addEventListener("click", async ()=>{
   db.doc("reglages/branchement").onSnapshot(s=>{ branchement=s.exists?s.data():null; $("branchement").hidden=!!(branchement&&branchement.trigger_id); }, ()=>{});
   db.collection("demandes").orderBy("creeLe","desc").limit(100).onSnapshot(snap=>{
     clearTimeout(timer);
-    jobs=snap.docs.map(d=>({id:d.id, ...d.data()})); render();
+    jobs=snap.docs.map(d=>({id:d.id, ...d.data()})); suivrePretes(jobs); render();
   }, err=>{ clearTimeout(timer); $("list").innerHTML='<div class="empty">Impossible de charger tes vidéos ('+(err&&err.code||"erreur")+').</div>'; });
 })();
 })();

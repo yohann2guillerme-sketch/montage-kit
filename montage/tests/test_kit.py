@@ -606,7 +606,7 @@ class Controle(unittest.TestCase):
 
     def test_bonne_et_mauvaise(self):
         from controle import controler, verdict, ERREUR
-        bonne = self._video('bonne.mp4', ['-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
+        bonne = self._video('bonne.mp4', ['-pix_fmt', 'yuv420p', '-x264-params', 'colorprim=bt709:transfer=bt709:colormatrix=bt709', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
                                           '-movflags', '+faststart'])
         R = controler(bonne, dict(l=1080, h=1920, ips=30, n=90))
         couleurs = [n for n, r, _ in R if r == 'couleurs']
@@ -835,7 +835,8 @@ with open(os.environ['FAUX_COMPTE'], 'a') as f:
 vf = ['-vf', 'fps=' + os.environ['FAUX_IPS']] if os.environ.get('FAUX_IPS') else []
 son = ['-an'] if os.environ.get('FAUX_SANS_SON') else ['-c:a', 'aac']
 sys.exit(subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, *vf, '-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p',
-                         '-color_trc', 'bt709', '-color_primaries', 'bt709', '-colorspace', 'bt709', *son, out]).returncode)
+                         '-color_trc', 'bt709', '-color_primaries', 'bt709', '-colorspace', 'bt709',
+                         '-x264-params', 'colorprim=bt709:transfer=bt709:colormatrix=bt709', *son, out]).returncode)
 '''
 
 
@@ -851,7 +852,8 @@ class VideosHDR(unittest.TestCase):
         cls.video = cls.dossier / 'IMG_0001.MOV'          # marquée HLG comme une vidéo d'iPhone, 60 i/s, avec son
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=s=540x960:r=60:d=5', '-f', 'lavfi', '-i', 'sine=d=5',
                         '-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p', '-color_trc', 'arib-std-b67', '-color_primaries', 'bt2020',
-                        '-colorspace', 'bt2020nc', '-c:a', 'aac', '-shortest', str(cls.video)], check=True)
+                        '-colorspace', 'bt2020nc', '-x264-params', 'colorprim=bt2020:transfer=arib-std-b67:colormatrix=bt2020nc',
+                        '-c:a', 'aac', '-shortest', str(cls.video)], check=True)
         cls.faux = cls.dossier / 'avconvert'
         cls.faux.write_text(FAUX_AVCONVERT, encoding='utf-8')
         cls.faux.chmod(0o755)

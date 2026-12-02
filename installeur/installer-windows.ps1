@@ -49,6 +49,7 @@ if ($npmCode -ne 0) { Write-Host "L'installation du moteur video a echoue (messa
 
 Write-Host "4/4 Verification..."
 .\.venv\Scripts\python.exe installeur\verifier_installation.py
+if ($LASTEXITCODE -ne 0) { Write-Host ""; Write-Host "La verification a trouve un souci (message ci-dessus). Prends une photo de cette fenetre et envoie-la."; Read-Host "Appuie sur Entree pour fermer"; exit 1 }
 
 Write-Host ""
 Write-Host "=== C'est installe. ==="

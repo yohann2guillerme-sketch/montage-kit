@@ -155,6 +155,7 @@ def simuler_instagram(fichier, sortie=None, debit='3500k'):
     sortie = Path(sortie or f.with_name(f.stem + '-comme-instagram.mp4'))
     subprocess.run(RES.ff(['ffmpeg', '-v', 'error', '-y', '-i', str(f), '-c:v', 'libx264', '-preset', 'veryfast', '-b:v', debit, '-maxrate', debit, '-bufsize', '7000k',
                            '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
+                           '-x264-params', 'colorprim=bt709:transfer=bt709:colormatrix=bt709',  # ffmpeg 9 ne pose plus -color_* seuls
                            '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', str(sortie)]), check=True)
     o = subprocess.run(RES.ff(['ffmpeg', '-nostats', '-i', str(sortie), '-i', str(f), '-lavfi', 'ssim', '-f', 'null', '-']), capture_output=True, text=True).stderr
     m = re.search(r'All:([\d.]+)', o)

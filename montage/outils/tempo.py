@@ -37,7 +37,10 @@ def analyser(fichier, debut=0.0, duree=75.0):
     # n_fft est redonné ici : sans lui, librosa recale l'enveloppe comme pour 2048 points et tous les temps sortent 23 ms trop tard
     env = librosa.onset.onset_strength(S=librosa.power_to_db(S, ref=np.max), sr=sr, hop_length=hop, n_fft=1024)
     t_env = librosa.times_like(env, sr=sr, hop_length=hop)
-    bpm0 = float(np.atleast_1d(librosa.beat.beat_track(onset_envelope=env, sr=sr, hop_length=hop)[0])[0])
+    # premier tempo par l'autocorrélation (feature.tempo, ce que beat_track utilise lui-même) : le suivi de temps de librosa 1.0
+    # passe par une fonction numba qui plante (erreur de segmentation) avec certaines versions de numba et de numpy (cloud, 02/12/2026)
+    tempo = getattr(librosa.feature, 'tempo', None) or librosa.beat.tempo
+    bpm0 = float(np.atleast_1d(tempo(onset_envelope=env, sr=sr, hop_length=hop))[0])
     while bpm0 < 78:
         bpm0 *= 2
     while bpm0 >= 178:
