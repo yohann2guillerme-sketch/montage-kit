@@ -1,4 +1,4 @@
-# Atelier montage : installe tout ce qu'il faut sur un PC Windows (lance par installer-windows.bat).
+# Atelier montage : installe tout ce qu'il faut sur un PC Windows (lance par INSTALLER-SUR-WINDOWS.bat, a la racine du dossier).
 # Ce qu'il installe (avec winget, l'outil d'installation de Windows) : Python 3.12, ffmpeg, Node, le runtime Visual C++ de Microsoft,
 # les bibliotheques Python du logiciel (dans .venv, dans ce dossier) et le moteur video (Remotion, dans montage\moteur).
 # Seulement ce qui manque : rien de deja installe n'est remplace. Rien n'est publie, aucun compte n'est touche.

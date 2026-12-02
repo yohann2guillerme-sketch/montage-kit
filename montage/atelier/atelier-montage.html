@@ -129,8 +129,9 @@ details ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;g
       <p class="hint" id="installe-msg">Une fois : le logiciel de montage, ses skills et le mode d'emploi, pour monter sur ton PC (Windows 11) avec ton Claude.</p>
       <ol class="hint" id="installe-etapes" hidden>
         <li>Avant : installe l'appli <b>Claude pour Windows</b> (claude.ai/download) et connecte-toi.</li>
-        <li>Ouvre l'Explorateur de fichiers › <b>Téléchargements</b>. Clic droit sur <b>AtelierMontage.zip</b> › <b>Extraire tout…</b> › choisis <b>Documents</b> › Extraire.</li>
-        <li>Dans Documents › AtelierMontage › installeur, double-clique <b>installer-windows.bat</b>.</li>
+        <li>Ouvre l'Explorateur de fichiers › <b>Téléchargements</b>. Clic droit sur <b>AtelierMontage.zip</b> › <b>Propriétés</b> › coche <b>Débloquer</b> › OK.</li>
+        <li>Encore un clic droit sur <b>AtelierMontage.zip</b> › <b>Extraire tout…</b> › Parcourir › <b>Documents</b> › Extraire.</li>
+        <li>Dans Documents › AtelierMontage, double-clique <b>INSTALLER-SUR-WINDOWS</b>.</li>
         <li>Si Windows affiche « Windows a protégé votre ordinateur » : <b>Informations complémentaires</b> › <b>Exécuter quand même</b>. S'il demande une autorisation : <b>Oui</b>.</li>
         <li>Attends 10 à 20 min, jusqu'à « C'est installé », puis appuie sur Entrée.</li>
         <li>Ouvre l'appli Claude, onglet <b>Claude Code</b>, choisis le dossier <b>AtelierMontage</b>, et écris : « Suis montage/atelier/MODE-EMPLOI.md, partie Brancher l'atelier sur l'ordinateur ».</li>
@@ -140,6 +141,7 @@ details ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;g
         <li>Double-clique <b>installeur/installer-mac.command</b> (si le Mac refuse : clic droit › Ouvrir › Ouvrir), 10 à 20 min.</li>
         <li>Ouvre l'appli Claude, onglet Claude Code, dossier <b>AtelierMontage</b>, et écris : « Suis montage/atelier/MODE-EMPLOI.md, partie Brancher l'atelier sur l'ordinateur ».</li>
       </ol>
+      <button type="button" class="hint lien" id="installe-guide">Guide d'installation pas à pas (PDF, avec images)</button>
       <button type="button" class="hint lien" id="installe-autre" hidden>Tu es sur Mac ?</button>
     </div>
     <p class="lead" id="sous-titre">Envoie tes photos ou vidéos, choisis Story, Reel ou Post, réponds à 3 questions : ton Claude monte la vidéo.</p>
@@ -1211,6 +1213,17 @@ function montrerEtapes(mac){
   $("installe-autre").textContent=mac?"Tu es sur Windows ?":"Tu es sur Mac ?";
 }
 $("installe-autre").addEventListener("click",()=>{ estMac=!estMac; montrerEtapes(estMac); });
+$("installe-guide").addEventListener("click", async ()=>{
+  const b=$("installe-guide"), old=b.textContent;
+  try{
+    const r=await fetch("guide-installation.pdf"); if(!r.ok) throw new Error("guide introuvable");
+    const pdf=new Blob([await r.arrayBuffer()],{type:"application/pdf"});
+    if(downloads) await downloads.save({filename:"Guide-installation-Windows.pdf", data:pdf});
+    else { const a=document.createElement("a"); a.href=URL.createObjectURL(pdf); a.download="Guide-installation-Windows.pdf"; document.body.append(a); a.click(); a.remove(); }
+    b.textContent="Guide téléchargé (dans Téléchargements)";
+  }catch(e){ b.textContent=(e&&e.code==="declined")?old:"Le guide n'a pas pu se télécharger. Réessaie."; }
+  setTimeout(()=>{b.textContent=old;},5000);
+});
 $("tout-installer").addEventListener("click", async ()=>{
   const b=$("tout-installer"), m=$("installe-msg"); b.disabled=true; const old=b.textContent; b.textContent="Préparation du paquet…";
   try{
