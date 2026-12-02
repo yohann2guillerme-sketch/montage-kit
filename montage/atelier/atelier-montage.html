@@ -25,6 +25,7 @@ p{margin:0}
 .q{font-weight:600;display:flex;gap:10px;align-items:baseline}
 .q b{font-family:var(--display);color:var(--vif);font-size:1.05rem;min-width:1.2em}
 .hint{color:var(--muted);font-size:.9rem}
+.lien{background:none;border:0;padding:0;text-decoration:underline;cursor:pointer;align-self:flex-start}
 .drop{border:2px dashed var(--line);border-radius:14px;padding:22px 16px;text-align:center;cursor:pointer;display:flex;flex-direction:column;gap:6px;align-items:center}
 .drop{background:var(--card2)}
 .drop:hover,.drop.over{border-color:var(--vif);background:var(--soft)}
@@ -120,13 +121,22 @@ details ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;g
   <header style="display:flex;flex-direction:column;gap:6px">
     <div class="marque"><i></i><h1>Atelier montage</h1></div>
     <div class="installe">
-      <button type="button" class="btn vif" id="tout-installer">Tout installer sur mon ordinateur</button>
-      <p class="hint" id="installe-msg">Une fois : le logiciel de montage, ses skills et le mode d'emploi, pour monter sur ton ordinateur avec ton Claude.</p>
+      <button type="button" class="btn vif" id="tout-installer">Tout installer sur mon PC Windows</button>
+      <p class="hint" id="installe-msg">Une fois : le logiciel de montage, ses skills et le mode d'emploi, pour monter sur ton PC (Windows 11) avec ton Claude.</p>
       <ol class="hint" id="installe-etapes" hidden>
+        <li>Avant : installe l'appli <b>Claude pour Windows</b> (claude.ai/download) et connecte-toi.</li>
+        <li>Ouvre l'Explorateur de fichiers › <b>Téléchargements</b>. Clic droit sur <b>AtelierMontage.zip</b> › <b>Extraire tout…</b> › choisis <b>Documents</b> › Extraire.</li>
+        <li>Dans Documents › AtelierMontage › installeur, double-clique <b>installer-windows.bat</b>.</li>
+        <li>Si Windows affiche « Windows a protégé votre ordinateur » : <b>Informations complémentaires</b> › <b>Exécuter quand même</b>. S'il demande une autorisation : <b>Oui</b>.</li>
+        <li>Attends 10 à 20 min, jusqu'à « C'est installé », puis appuie sur Entrée.</li>
+        <li>Ouvre l'appli Claude, onglet <b>Claude Code</b>, choisis le dossier <b>AtelierMontage</b>, et écris : « Suis montage/atelier/MODE-EMPLOI.md, partie Brancher l'atelier sur l'ordinateur ».</li>
+      </ol>
+      <ol class="hint" id="installe-etapes-mac" hidden>
         <li>Décompresse <b>AtelierMontage.zip</b> dans « Documents ».</li>
-        <li>Double-clique <b>installeur/installer-mac.command</b> (Mac) ou <b>installeur/installer-windows.bat</b> (Windows), 10 à 20 min.</li>
+        <li>Double-clique <b>installeur/installer-mac.command</b> (si le Mac refuse : clic droit › Ouvrir › Ouvrir), 10 à 20 min.</li>
         <li>Ouvre l'appli Claude, onglet Claude Code, dossier <b>AtelierMontage</b>, et écris : « Suis montage/atelier/MODE-EMPLOI.md, partie Brancher l'atelier sur l'ordinateur ».</li>
       </ol>
+      <button type="button" class="hint lien" id="installe-autre" hidden>Tu es sur Mac ?</button>
     </div>
     <p class="lead" id="sous-titre">Envoie tes photos ou vidéos, choisis Story, Reel ou Post, réponds à 3 questions : ton Claude monte la vidéo.</p>
   </header>
@@ -1142,6 +1152,13 @@ async function recuperer(j, btn){
 }
 
 /* ---------- Tout installer : le paquet (zip en base64) est publié à côté de la page ---------- */
+let estMac=/Macintosh|Mac OS X/.test(navigator.userAgent)&&!/iPhone|iPad/.test(navigator.userAgent);
+function montrerEtapes(mac){
+  $("installe-etapes").hidden=mac; $("installe-etapes-mac").hidden=!mac;
+  $("installe-autre").textContent=mac?"Tu es sur Windows ?":"Tu es sur Mac ?";
+}
+if(estMac){ $("tout-installer").textContent="Tout installer sur mon Mac"; }
+$("installe-autre").addEventListener("click",()=>{ estMac=!estMac; montrerEtapes(estMac); });
 $("tout-installer").addEventListener("click", async ()=>{
   const b=$("tout-installer"), m=$("installe-msg"); b.disabled=true; const old=b.textContent; b.textContent="Préparation du paquet…";
   try{
@@ -1150,7 +1167,7 @@ $("tout-installer").addEventListener("click", async ()=>{
     const zip=new Blob([octets],{type:"application/zip"});
     if(downloads) await downloads.save({filename:"AtelierMontage.zip", data:zip});
     else { const a=document.createElement("a"); a.href=URL.createObjectURL(zip); a.download="AtelierMontage.zip"; document.body.append(a); a.click(); a.remove(); }
-    m.textContent="Téléchargé ("+Math.round(zip.size/1048576)+" Mo). Ensuite :"; $("installe-etapes").hidden=false; b.textContent="Retélécharger";
+    m.textContent="Téléchargé ("+Math.round(zip.size/1048576)+" Mo). Ensuite :"; montrerEtapes(estMac); $("installe-autre").hidden=false; b.textContent="Retélécharger";
   }catch(e){ b.textContent=old; m.textContent=(e&&e.code==="declined")?"Téléchargement annulé.":"Le téléchargement n'a pas marché. Réessaie dans un moment."; }
   finally{ b.disabled=false; }
 });
