@@ -5,6 +5,7 @@
   sons-seuls.wav   la même chose SANS la musique, pour poser une musique dans Instagram (droits respectés)
 """
 import json
+import os
 import subprocess
 import tempfile
 from pathlib import Path
@@ -40,9 +41,17 @@ def _charge(fichier, debut=0.0, duree=None, filtres=None):
 def mesure(x):
     """Niveau moyen (LUFS) et crête vraie (dBTP) mesurés par ffmpeg (norme EBU R128)."""
     import soundfile as sf
-    with tempfile.NamedTemporaryFile(suffix='.wav') as f:
-        sf.write(f.name, x, SR, subtype='FLOAT')
-        o = subprocess.run(RES.ff(['ffmpeg', '-nostats', '-i', f.name, '-af', 'ebur128=peak=true', '-f', 'null', '-']), capture_output=True, text=True).stderr
+    # fichier fermé avant l'écriture : sous Windows, un NamedTemporaryFile ouvert ne peut pas être rouvert (« System error »)
+    fd, nom = tempfile.mkstemp(suffix='.wav')
+    os.close(fd)
+    try:
+        sf.write(nom, x, SR, subtype='FLOAT')
+        o = subprocess.run(RES.ff(['ffmpeg', '-nostats', '-i', nom, '-af', 'ebur128=peak=true', '-f', 'null', '-']), capture_output=True, text=True).stderr
+    finally:
+        try:
+            os.unlink(nom)
+        except OSError:
+            pass
     fin = o.split('Summary:')[-1]
     try:
         lufs = float(fin.split('I:')[1].split('LUFS')[0])
