@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Atelier montage : installer sur ton PC</title>
+<!-- Source du guide PDF (pour une personne qui débute en informatique). PDF : node installeur/faire_guide.js <sortie.pdf> -->
+<style>
+@font-face{font-family:"JetBrains Mono";src:url("../montage/moteur/polices/JetBrainsMono.ttf")}
+@font-face{font-family:"Barlow Condensed";font-weight:900;src:url("../montage/moteur/polices/BarlowCondensed-Black.ttf")}
+@page{size:A4;margin:12mm 13mm 14mm}
+*{box-sizing:border-box}
+:root{--encre:#121212;--doux:#5a5a5a;--trait:#dcdcd6;--vif:#D7FF3F;--vert:#4d6b00;--fond:#f4f4ef;--bleu:#0067c0;--orange:#c46a00}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:"Inter","Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif;color:var(--encre);font-size:12.5pt;line-height:1.45;margin:0}
+.page{break-after:page;height:270mm;overflow:hidden;display:flex;flex-direction:column}
+.page>*{flex-shrink:0}
+.f,.texte,.noir{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.page:last-child{break-after:auto}
+h1{font-family:"Barlow Condensed","Inter",sans-serif;font-weight:900;font-size:38pt;line-height:1;margin:0;letter-spacing:0;text-transform:uppercase}
+h2{font-size:19pt;margin:0;letter-spacing:-.01em}
+p{margin:0 0 3mm}
+b{font-weight:700}
+
+/* couverture */
+.couv{background:#000;color:#fff;border-radius:5mm;padding:10mm 11mm 9mm;margin-bottom:6mm}
+.marque{display:flex;align-items:center;gap:4mm;margin-bottom:8mm;color:#bbb;font-size:11pt;letter-spacing:.08em;text-transform:uppercase}
+.marque i{width:5mm;height:5mm;border-radius:50%;background:var(--vif);box-shadow:0 0 0 2mm rgba(215,255,63,.22)}
+.couv h1 span{color:var(--vif)}
+.couv p{color:#cfcfcf;font-size:13pt;margin:5mm 0 0;max-width:150mm}
+.carte-resume{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin-bottom:6mm}
+.carte-resume div{background:var(--fond);border-radius:3.5mm;padding:4mm 5mm}
+.carte-resume b{display:block;font-size:15pt;margin-bottom:1mm}
+.carte-resume span{color:var(--doux);font-size:10.5pt;line-height:1.35;display:block}
+.plan{list-style:none;margin:0;padding:0;display:grid;gap:1.8mm}
+.plan li{display:grid;grid-template-columns:10mm 1fr auto;gap:4mm;align-items:center;border:1px solid var(--trait);border-radius:3mm;padding:1.8mm 4mm}
+.plan .n{width:10mm;height:10mm;border-radius:50%;background:#000;color:var(--vif);font-weight:800;display:flex;align-items:center;justify-content:center}
+.plan em{font-style:normal;color:var(--doux);font-size:10.5pt}
+.titre-bloc{font-size:13pt;font-weight:700;margin:0 0 3mm}
+.conseil{margin-top:5mm;background:#f3f9dc;border-radius:3mm;padding:4mm 5mm;font-size:11.5pt}
+
+/* étapes */
+.entete{display:flex;align-items:center;gap:5mm;margin-bottom:5mm}
+.gros{width:17mm;height:17mm;border-radius:50%;background:#000;color:var(--vif);font-size:26pt;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.entete p{margin:1mm 0 0;color:var(--doux);font-size:11pt}
+.actions{list-style:none;padding:0;margin:0 0 5mm;display:grid;gap:3mm}
+.actions li{display:grid;grid-template-columns:8mm 1fr;gap:3mm;align-items:start}
+.case{width:6.5mm;height:6.5mm;border:2px solid #000;border-radius:1.5mm;margin-top:.6mm}
+.k{display:inline-block;border:1.5px solid #333;border-bottom-width:3px;border-radius:1.5mm;padding:0 2mm;font-size:11pt;font-weight:700;background:#fff;white-space:nowrap}
+.bt{display:inline-block;background:#e9e9e4;border:1px solid #bcbcb4;border-radius:1.5mm;padding:0 2.2mm;font-size:11.5pt;font-weight:600;white-space:nowrap}
+.f{font-family:"JetBrains Mono",Consolas,"Courier New",monospace;background:var(--fond);border-radius:1.2mm;padding:0 1.6mm;font-size:11pt;white-space:nowrap}
+.ok{background:#f3f9dc;border-left:4px solid var(--vert);border-radius:0 2.5mm 2.5mm 0;padding:3mm 4.5mm;font-size:11.5pt;margin:0 0 3mm}
+.ok::before{content:"✓  C'est bon quand : ";font-weight:800;color:var(--vert)}
+.si{background:#fff3df;border-left:4px solid var(--orange);border-radius:0 2.5mm 2.5mm 0;padding:3mm 4.5mm;font-size:11.5pt;margin:0 0 3mm}
+.si b.t{color:var(--orange)}
+.texte{display:block;font-family:"JetBrains Mono",Consolas,"Courier New",monospace;background:#000;color:var(--vif);border-radius:2.5mm;padding:4mm 5mm;margin:1mm 0 0;font-size:12pt;line-height:1.4}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:5mm;margin-bottom:5mm}
+.trois{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4mm;margin-bottom:5mm}
+.num2{display:flex;justify-content:space-between;align-items:center;background:#eef6d2}
+.pastille{width:5mm;height:5mm;border-radius:50%;background:#000;color:var(--vif);font-size:8.5pt;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.leg{font-size:10pt;color:var(--doux);margin:1.5mm 0 0}
+
+/* dessins d'écran (simplifiés) */
+.ecran{border:1px solid #b9b9b9;border-radius:2.5mm;overflow:hidden;background:#fff;font-size:10pt;box-shadow:0 1mm 3mm rgba(0,0,0,.08)}
+.barre{background:#f0f0f0;border-bottom:1px solid #d6d6d6;padding:1.8mm 3mm;font-size:9.5pt;color:#333;display:flex;justify-content:space-between}
+.barre i{font-style:normal;color:#777;letter-spacing:2mm}
+.corps{padding:3mm 4mm}
+.fichier{display:flex;align-items:center;gap:2.5mm;padding:1.8mm 2mm;border-radius:1.5mm}
+.ico-zip{width:6mm;height:7mm;border-radius:1mm;background:linear-gradient(#f3c94b 0 50%,#e3b02a 50%);position:relative;flex:none}
+.ico-zip::after{content:"";position:absolute;left:2.6mm;top:0;width:.9mm;height:7mm;background:repeating-linear-gradient(#555 0 .7mm,transparent .7mm 1.4mm)}
+.ico-dos{width:7mm;height:5.5mm;border-radius:1mm;background:#f5c542;flex:none;position:relative}
+.ico-dos::before{content:"";position:absolute;left:0;top:-1.2mm;width:3mm;height:1.6mm;border-radius:.8mm .8mm 0 0;background:#f5c542}
+.ico-bat{width:6mm;height:7mm;border-radius:1mm;background:#2b2b2b;flex:none;position:relative}
+.ico-doc{width:5.5mm;height:7mm;border-radius:.8mm;background:#fff;border:1px solid #9a9a9a;flex:none;background-image:repeating-linear-gradient(transparent 0 1.3mm,#c8c8c8 1.3mm 1.6mm);background-size:3.3mm 100%;background-position:1mm 1.4mm;background-repeat:no-repeat}
+.ico-gear{width:6.5mm;height:7mm;border-radius:1mm;background:#e8e8e8;border:1px solid #9a9a9a;flex:none;position:relative}
+.ico-gear::after{content:"⚙";position:absolute;left:1mm;top:.2mm;font-size:10pt;color:#333}
+.ico-bat::after{content:">_";position:absolute;left:.8mm;top:1.5mm;color:#fff;font-size:7pt;font-family:monospace}
+.sel{background:#cce4f7;outline:1.5px solid #6aa9e0}
+.menu{position:relative;margin:2mm 0 0 18mm;width:62mm;border:1px solid #c9c9c9;border-radius:2mm;background:#fbfbfb;padding:1.2mm 0;box-shadow:0 1.5mm 4mm rgba(0,0,0,.15)}
+.menu div{padding:1.5mm 4mm;font-size:10pt}
+.menu .hr{height:0;padding:0;border-top:1px solid #e1e1e1;margin:1mm 0}
+.vise{background:#e8f1fb;outline:2.5px solid var(--vif);outline-offset:-1px;font-weight:700;position:relative}
+.vise::after{content:"← clique ici";position:absolute;right:2mm;top:50%;transform:translateY(-50%);font-size:8.5pt;font-weight:800;color:#000;background:var(--vif);border-radius:1mm;padding:.2mm 1.5mm}
+.cible{outline:2.5px solid var(--vif);outline-offset:.8mm;border-radius:1mm}
+.champ{border:1px solid #9a9a9a;border-radius:1mm;padding:1.2mm 2mm;font-size:9.5pt;background:#fff;flex:1}
+.ligne{display:flex;gap:2mm;align-items:center;margin:2mm 0}
+.btnw{border:1px solid #9a9a9a;border-radius:1mm;padding:1mm 3mm;background:#f6f6f6;font-size:9.5pt;white-space:nowrap}
+.btnw.p{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.bas{display:flex;justify-content:flex-end;gap:2mm;padding:2.5mm 4mm;background:#f3f3f3;border-top:1px solid #e0e0e0}
+.coche{display:inline-block;width:3.5mm;height:3.5mm;border:1px solid #777;border-radius:.6mm;vertical-align:-.6mm;margin-right:1.5mm;background:#fff}
+.coche.oui{background:var(--bleu);border-color:var(--bleu);position:relative}
+.coche.oui::after{content:"✓";position:absolute;left:.4mm;top:-1.3mm;color:#fff;font-size:8pt;font-weight:700}
+.smart{background:var(--bleu);color:#fff;padding:4mm 5mm 3mm}
+.smart b{display:block;font-size:12.5pt;margin-bottom:2mm}
+.smart .lien{text-decoration:underline}
+.smart .bas{background:transparent;border:0;padding:3mm 0 0}
+.smart .btnw{background:transparent;color:#fff;border-color:#fff}
+.noir{background:#0c0c0c;color:#e6e6e6;font-family:"JetBrains Mono",Consolas,"Courier New",monospace;font-size:9.5pt;padding:3mm 4mm;line-height:1.5}
+.noir .v{color:var(--vif)}
+.uac{background:#1f1f1f;color:#fff;padding:4mm 5mm}
+.uac b{display:block;font-size:11.5pt;margin-bottom:2mm}
+.uac .bas{background:#2b2b2b;border:0}
+.uac .btnw{background:#3a3a3a;color:#fff;border-color:#555}
+.uac .btnw.p{background:#4cc2ff;color:#000;border-color:#4cc2ff}
+.appli{display:grid;grid-template-columns:34mm 1fr;min-height:46mm}
+.appli .cote{background:#f5f4ef;border-right:1px solid #e2e1db;padding:3mm;font-size:9.5pt}
+.appli .cote div{padding:1.4mm 2mm;border-radius:1.2mm;margin-bottom:1mm}
+.appli .zone{padding:4mm;display:flex;flex-direction:column;gap:3mm;justify-content:flex-end}
+.saisie{border:1px solid #c9c9c9;border-radius:2.5mm;padding:2.5mm 3mm;font-size:9.5pt;color:#333}
+.pied{margin-top:auto;padding-top:4mm;color:var(--doux);font-size:9pt;display:flex;justify-content:space-between;border-top:1px solid var(--trait)}
+table{width:100%;border-collapse:collapse;font-size:11.5pt}
+td{padding:3mm 2.5mm;border-bottom:1px solid var(--trait);vertical-align:top}
+td:first-child{width:40%;font-weight:700}
+</style>
+</head>
+<body>
+
+<!-- ============ PAGE 1 : couverture ============ -->
+<section class="page">
+  <div class="couv">
+    <div class="marque"><i></i>Atelier montage</div>
+    <h1>Installer l'atelier<br><span>sur ton PC Windows</span></h1>
+    <p>Une seule fois. Tu suis les pages dans l'ordre, tu coches chaque case quand c'est fait. Aucune connaissance en informatique n'est nécessaire.</p>
+  </div>
+
+  <div class="carte-resume">
+    <div><b>≈ 30 min</b><span>dont 15 min où l'ordinateur travaille tout seul</span></div>
+    <div><b>Windows 11</b><span>branché au secteur, connecté à internet</span></div>
+    <div><b>Ton compte Claude</b><span>ton adresse e-mail et ton mot de passe Claude</span></div>
+  </div>
+
+  <p class="titre-bloc">Les 6 étapes</p>
+  <ol class="plan">
+    <li><span class="n">1</span><b>Installer l'appli Claude</b><em>5 min</em></li>
+    <li><span class="n">2</span><b>Télécharger le logiciel de montage</b><em>1 min</em></li>
+    <li><span class="n">3</span><b>Préparer le dossier</b><em>3 min</em></li>
+    <li><span class="n">4</span><b>Lancer l'installation</b><em>2 min</em></li>
+    <li><span class="n">5</span><b>Attendre la fin</b><em>10 à 20 min</em></li>
+    <li><span class="n">6</span><b>Brancher l'atelier à ton Claude</b><em>5 min</em></li>
+  </ol>
+
+  <div class="conseil"><b>Si tu bloques à un moment :</b> ne ferme rien. Prends l'écran en photo avec ton téléphone et envoie-la à Yohann. Rien ne peut se casser : on peut toujours tout relancer.</div>
+  <div class="pied"><span>Atelier montage · guide d'installation</span><span>Page 1 sur 7</span></div>
+</section>
+
+<!-- ============ PAGE 2 : étapes 1 et 2 ============ -->
+<section class="page">
+  <div class="entete"><div class="gros">1</div><div><h2>Installer l'appli Claude</h2><p>Si l'appli Claude est déjà sur ton PC et que tu es connecté, passe à l'étape 2.</p></div></div>
+  <ul class="actions">
+    <li><span class="case"></span><span>Ouvre ton navigateur internet (Edge ou Chrome) et va sur <span class="f">claude.ai/download</span></span></li>
+    <li><span class="case"></span><span>Clique sur le bouton de téléchargement pour <b>Windows</b>.</span></li>
+    <li><span class="case"></span><span>Ouvre le fichier téléchargé et laisse l'installation se faire.</span></li>
+    <li><span class="case"></span><span>L'appli s'ouvre : connecte-toi avec <b>ton</b> compte Claude.</span></li>
+  </ul>
+  <p class="ok">tu vois l'appli Claude ouverte, avec ton nom en bas à gauche.</p>
+
+  <div class="entete" style="margin-top:7mm"><div class="gros">2</div><div><h2>Télécharger le logiciel de montage</h2><p>Depuis la page « Atelier montage » de Yohann (le lien qu'il t'a envoyé).</p></div></div>
+  <ul class="actions">
+    <li><span class="case"></span><span>Ouvre la page <b>Atelier montage</b> que Yohann t'a envoyée.</span></li>
+    <li><span class="case"></span><span>Tout en haut, clique sur le gros bouton jaune <span class="bt">Tout installer sur mon PC Windows</span></span></li>
+    <li><span class="case"></span><span>Si une fenêtre demande de confirmer le téléchargement, clique sur <span class="bt">Télécharger</span> (ou <span class="bt">Enregistrer</span>).</span></li>
+  </ul>
+  <div class="ecran" style="margin-bottom:4mm"><div class="barre"><span>Atelier montage – claude.ai</span><i>– □ ×</i></div>
+    <div style="background:#000;padding:5mm 6mm;color:#fff">
+      <div style="display:flex;align-items:center;gap:2.5mm;font-weight:800;font-size:13pt"><span style="width:3mm;height:3mm;border-radius:50%;background:var(--vif)"></span>Atelier montage</div>
+      <div class="cible" style="margin-top:3mm;background:var(--vif);color:#000;border-radius:2mm;text-align:center;font-weight:800;padding:2.6mm;font-size:11pt">Tout installer sur mon PC Windows</div>
+      <div style="color:#999;font-size:9pt;margin-top:2mm">Une fois : le logiciel de montage, ses skills et le mode d'emploi…</div>
+    </div></div>
+  <p class="leg" style="margin:-2mm 0 4mm">Le bouton jaune, tout en haut de la page.</p>
+  <p class="ok">le fichier <span class="f">AtelierMontage.zip</span> (environ 7 Mo) est dans ton dossier <b>Téléchargements</b>.</p>
+  <div class="pied"><span>Atelier montage · guide d'installation</span><span>Page 2 sur 7</span></div>
+</section>
+
+<!-- ============ PAGE 3 : étape 3 ============ -->
+<section class="page">
+  <div class="entete"><div class="gros">3</div><div><h2>Préparer le dossier</h2><p>On débloque le fichier (pour que Windows ne le bloque pas), puis on l'ouvre dans « Documents ».</p></div></div>
+  <ul class="actions">
+    <li><span class="case"></span><span>En bas de l'écran, clique sur l'icône <b>dossier jaune</b> (l'Explorateur de fichiers). À gauche, clique sur <b>Téléchargements</b>.</span></li>
+    <li><span class="case"></span><span><b>Clic droit</b> sur <span class="f">AtelierMontage.zip</span>, puis <b>Propriétés</b>. En bas, coche <b>Débloquer</b>, puis <span class="bt">OK</span>. <span style="color:var(--doux);font-size:10.5pt">(Pas de case « Débloquer » ? Clique simplement sur OK.)</span></span></li>
+    <li><span class="case"></span><span>Encore un <b>clic droit</b> sur <span class="f">AtelierMontage.zip</span>, puis <b>Extraire tout…</b></span></li>
+    <li><span class="case"></span><span>Clique sur <span class="bt">Parcourir…</span>, choisis <b>Documents</b> à gauche, puis <span class="bt">Sélectionner un dossier</span>.</span></li>
+    <li><span class="case"></span><span>Clique sur <span class="bt">Extraire</span>.</span></li>
+  </ul>
+  <div class="trois">
+    <div>
+      <div class="ecran"><div class="barre"><span>Téléchargements</span><i>– □ ×</i></div>
+        <div class="corps">
+          <div class="fichier sel"><span class="ico-zip"></span>AtelierMontage.zip</div>
+          <div class="menu" style="margin:2mm 0 0 6mm;width:auto">
+            <div>Ouvrir</div>
+            <div class="num2"><b>Extraire tout…</b><span class="pastille">2</span></div>
+            <div class="hr"></div>
+            <div>Compresser en fichier ZIP</div>
+            <div class="num2"><b>Propriétés</b><span class="pastille">1</span></div>
+          </div>
+        </div></div>
+      <p class="leg">Clic droit sur le fichier : d'abord <b>1</b> Propriétés, ensuite <b>2</b> Extraire tout…</p>
+    </div>
+    <div>
+      <div class="ecran"><div class="barre"><span>Propriétés de AtelierMontage.zip</span><i>×</i></div>
+        <div class="corps" style="font-size:9pt">
+          <div style="display:flex;gap:3mm;border-bottom:1px solid #ddd;padding-bottom:1.5mm;margin-bottom:2mm"><b>Général</b><span style="color:#777">Sécurité</span><span style="color:#777">Détails</span></div>
+          <div style="color:#555">Type : Dossier compressé (zip)</div>
+          <div style="color:#555;margin-bottom:2mm">Taille : 6,4 Mo</div>
+          <div style="border-top:1px solid #ddd;padding-top:2mm">Sécurité : Ce fichier provient d'un autre ordinateur…</div>
+          <div class="cible" style="display:inline-block;margin-top:1.5mm;padding:.5mm 1mm"><span class="coche oui"></span><b>Débloquer</b></div>
+        </div>
+        <div class="bas"><span class="btnw p cible">OK</span><span class="btnw">Annuler</span></div></div>
+      <p class="leg"><b>1</b> Coche « Débloquer », puis OK.</p>
+    </div>
+    <div>
+      <div class="ecran"><div class="barre"><span>Extraire (zip)</span><i>×</i></div>
+        <div class="corps" style="font-size:9pt">
+          <p style="font-size:9.5pt;margin:0 0 2mm"><b>Sélectionner une destination et extraire les fichiers</b></p>
+          <div class="ligne" style="flex-wrap:wrap"><span class="champ">C:\Users\Antoine\Documents</span><span class="btnw cible">Parcourir…</span></div>
+          <div><span class="coche oui"></span>Afficher les fichiers extraits</div>
+        </div>
+        <div class="bas"><span class="btnw p cible">Extraire</span><span class="btnw">Annuler</span></div></div>
+      <p class="leg"><b>2</b> Le chemin doit finir par <b>Documents</b>, puis Extraire.</p>
+    </div>
+  </div>
+  <p class="ok">une fenêtre s'ouvre sur le dossier <b>AtelierMontage</b>, rangé dans <b>Documents</b>. Ne le renomme pas.</p>
+  <div class="pied"><span>Atelier montage · guide d'installation</span><span>Page 3 sur 7</span></div>
+</section>
+
+<!-- ============ PAGE 4 : étape 4 ============ -->
+<section class="page">
+  <div class="entete"><div class="gros">4</div><div><h2>Lancer l'installation</h2><p>Un double-clic, puis tu réponds « oui » à Windows.</p></div></div>
+  <ul class="actions">
+    <li><span class="case"></span><span>Dans le dossier <b>Documents › AtelierMontage</b>, double-clique sur <b>INSTALLER-SUR-WINDOWS</b> (icône d'engrenage, écrit en majuscules).</span></li>
+  </ul>
+  <div class="ecran" style="margin-bottom:5mm"><div class="barre"><span>Documents › AtelierMontage</span><i>– □ ×</i></div>
+    <div class="corps" style="display:grid;grid-template-columns:1fr 1fr;gap:1mm 6mm">
+      <div class="fichier"><span class="ico-dos"></span>.claude</div>
+      <div class="fichier"><span class="ico-doc"></span>CLAUDE</div>
+      <div class="fichier"><span class="ico-dos"></span>installeur</div>
+      <div class="fichier sel cible"><span class="ico-gear"></span><b>INSTALLER-SUR-WINDOWS</b></div>
+      <div class="fichier"><span class="ico-dos"></span>montage</div>
+      <div class="fichier"><span class="ico-doc"></span>README</div>
+    </div></div>
+  <p class="leg" style="margin:-3mm 0 5mm">Double-clic sur le fichier entouré en jaune.</p>
+
+  <p class="titre-bloc">Windows va peut-être te poser des questions. C'est normal :</p>
+  <div class="deux">
+    <div>
+      <div class="ecran"><div class="smart"><b>Windows a protégé votre ordinateur</b>Microsoft Defender SmartScreen a empêché le démarrage d'une application non reconnue.<br><br><span class="lien cible">Informations complémentaires</span><div class="bas"><span class="btnw cible">Exécuter quand même</span><span class="btnw">Ne pas exécuter</span></div></div></div>
+      <p class="leg">Fenêtre bleue : clique sur <b>Informations complémentaires</b>, puis sur <b>Exécuter quand même</b>.</p>
+    </div>
+    <div>
+      <div class="ecran"><div class="uac"><b>Voulez-vous autoriser cette application à apporter des modifications à votre appareil ?</b><span style="font-size:9pt;color:#ccc">Éditeur vérifié : Python Software Foundation</span></div><div class="uac" style="padding:0"><div class="bas"><span class="btnw p cible">Oui</span><span class="btnw">Non</span></div></div></div>
+      <p class="leg">« Autoriser des modifications ? » : clique sur <b>Oui</b>. Ça peut arriver 2 ou 3 fois.</p>
+    </div>
+  </div>
+  <p class="si"><b class="t">Une fenêtre « Avertissement de sécurité » ?</b> Clique sur <b>Exécuter</b>.<br><b class="t">Rien ne s'ouvre ?</b> Clic droit sur <b>INSTALLER-SUR-WINDOWS</b>, puis <b>Exécuter en tant qu'administrateur</b>.</p>
+  <div class="pied"><span>Atelier montage · guide d'installation</span><span>Page 4 sur 7</span></div>
+</section>
+
+<!-- ============ PAGE 5 : étapes 5 et 6 ============ -->
+<section class="page">
+  <div class="entete"><div class="gros">5</div><div><h2>Attendre la fin</h2><p>10 à 20 minutes. Tu peux faire autre chose, mais ne ferme pas la fenêtre noire.</p></div></div>
+  <div class="ecran" style="margin-bottom:4mm"><div class="barre"><span>INSTALLER-SUR-WINDOWS</span><i>– □ ×</i></div>
+    <div class="noir">=== Atelier montage : installation ===<br>1/4 Python, ffmpeg, Node et Visual C++...<br>2/4 Bibliotheques Python du logiciel...<br>3/4 Moteur video (Remotion)...<br>4/4 Verification...<br>&nbsp;&nbsp;essai d'un petit montage (2 a 10 minutes la premiere fois)...<br><span class="v">Tout est prêt.</span><br><span class="v">=== C'est installe. ===</span><br>Appuie sur Entree pour fermer</div></div>
+  <ul class="actions">
+    <li><span class="case"></span><span>Quand tu lis <b>« C'est installé »</b>, appuie sur la touche <span class="k">Entrée</span> du clavier. La fenêtre se ferme.</span></li>
+  </ul>
+  <p class="titre-bloc" style="margin-top:2mm">Pendant l'attente, c'est normal si :</p>
+  <ul class="actions">
+    <li><span class="case" style="border-color:var(--vert)"></span><span>des petites fenêtres d'installation s'ouvrent et se ferment toutes seules ;</span></li>
+    <li><span class="case" style="border-color:var(--vert)"></span><span>le texte ne bouge plus pendant plusieurs minutes (surtout aux étapes 2/4 et 4/4) ;</span></li>
+    <li><span class="case" style="border-color:var(--vert)"></span><span>Windows te redemande « Autoriser des modifications ? » : réponds <b>Oui</b>.</span></li>
+  </ul>
+  <p class="si"><b class="t">Laisse le PC branché au secteur</b> et ne le mets pas en veille pendant l'installation.</p>
+  <p class="si"><b class="t">Si tu lis « échec », « souci » ou « MANQUE » :</b> ne ferme pas, prends la fenêtre en photo et envoie-la à Yohann. Relancer plus tard ne casse rien.</p>
+
+  <div class="pied"><span>Atelier montage · guide d'installation</span><span>Page 5 sur 7</span></div>
+</section>
+
+<!-- ============ PAGE 6 : étape 6 ============ -->
+<section class="page">
+  <div class="entete"><div class="gros">6</div><div><h2>Brancher l'atelier à ton Claude</h2><p>Ton Claude fait le reste tout seul. Tu n'as qu'à copier une phrase.</p></div></div>
+  <ul class="actions">
+    <li><span class="case"></span><span>Ouvre l'appli <b>Claude</b>, puis l'onglet <b>Claude Code</b>.</span></li>
+    <li><span class="case"></span><span>Choisis le dossier où travailler (le bouton pour choisir un dossier, près de la zone où tu écris) : <b>Documents › AtelierMontage</b>.</span></li>
+    <li><span class="case"></span><span>Écris cette phrase (ou copie-la) et envoie-la :</span></li>
+  </ul>
+  <span class="texte">Suis montage/atelier/MODE-EMPLOI.md, partie Brancher l'atelier sur l'ordinateur</span>
+  <div class="ecran" style="margin-top:4mm"><div class="barre"><span>Claude</span><i>– □ ×</i></div>
+    <div class="appli">
+      <div class="cote"><div>Discussion</div><div class="cible" style="background:#fff;font-weight:700">Claude Code</div><div style="margin-top:12mm;color:#777">Réglages</div></div>
+      <div class="zone">
+        <div style="font-size:9pt;color:#666">Dossier : <span class="cible" style="font-weight:700;color:#000;padding:0 1mm">Documents › AtelierMontage</span></div>
+        <div class="saisie">Suis montage/atelier/MODE-EMPLOI.md, partie Brancher l'atelier sur l'ordinateur</div>
+      </div>
+    </div></div>
+  <p class="leg">Dessin simplifié : l'appli peut être un peu différente, mais il y a toujours l'onglet Claude Code, le choix du dossier et la zone où écrire.</p>
+  <p style="margin-top:3mm">Ton Claude va créer ta page « Atelier montage » et la relier à ton PC. S'il te demande d'<b>autoriser</b> quelque chose, accepte. S'il te demande d'allumer <b>Remote Control</b> : dans l'appli Claude, <b>Réglages › Claude Code › Remote Control</b>, allume l'interrupteur puis <span class="bt">Add folder</span> › <b>Documents › AtelierMontage</b>.</p>
+  <p class="ok">ton Claude te donne le lien de ta page, et un essai avec une photo donne une vidéo.</p>
+  <div class="pied"><span>Atelier montage · guide d'installation</span><span>Page 6 sur 7</span></div>
+</section>
+
+<!-- ============ PAGE 6 : au quotidien + problèmes ============ -->
+<section class="page">
+  <div class="entete"><div class="gros" style="font-size:20pt">✓</div><div><h2>C'est installé ! Ensuite, chaque fois</h2><p>Tout se passe sur ta page « Atelier montage ».</p></div></div>
+  <ul class="actions">
+    <li><span class="case"></span><span>Ajoute tes photos ou vidéos (les fichiers d'origine, c'est plus net).</span></li>
+    <li><span class="case"></span><span>Coche <b>Story</b>, <b>Reel</b> ou <b>Post</b> (plusieurs si tu veux), réponds aux 3 questions, puis <span class="bt">Envoyer</span>.</span></li>
+    <li><span class="case"></span><span>Dans <b>Mes vidéos</b>, une barre montre l'avancée en %. L'onglet affiche « Vidéo prête » à la fin.</span></li>
+    <li><span class="case"></span><span>Sous la vidéo : <span class="bt">Copier</span> la légende, <span class="bt">Publier</span> (c'est toi qui valides dans Instagram), <span class="bt">Récupérer la vidéo</span>, <span class="bt">Ajouter une modification</span> ou <span class="bt">Supprimer</span>.</span></li>
+  </ul>
+  <p class="si"><b class="t">Important :</b> pendant un montage, le PC reste <b>allumé</b> et l'appli <b>Claude ouverte</b>. Rien n'est jamais publié tout seul.</p>
+
+  <p class="titre-bloc" style="margin-top:5mm">Si quelque chose coince</p>
+  <table>
+    <tr><td>« winget manque »</td><td>Ouvre le <b>Microsoft Store</b>, cherche <b>App Installer</b> (Programme d'installation d'application), installe-le, puis refais l'étape 4.</td></tr>
+    <tr><td>Rien ne se passe au double-clic</td><td>Clic droit sur <b>INSTALLER-SUR-WINDOWS</b> › <b>Exécuter en tant qu'administrateur</b>.</td></tr>
+    <tr><td>Un message d'erreur dans la fenêtre noire</td><td>Photo de la fenêtre, envoie-la à Yohann. Relancer l'installation ne casse rien.</td></tr>
+    <tr><td>Une vidéo reste à 2 %</td><td>Vérifie que le PC est allumé et l'appli Claude ouverte, puis clique sur <span class="bt">Relancer</span> sous la vidéo.</td></tr>
+    <tr><td>Bandeau « pas encore branché » sur la page</td><td>L'étape 6 n'est pas finie : refais-la dans l'appli Claude.</td></tr>
+  </table>
+
+  <p style="margin-top:5mm;font-size:10pt;color:var(--doux)">Ce qui est installé (gratuit, seulement si ça manque) : Python 3.12, ffmpeg, Node, Visual C++ de Microsoft, et dans <b>AtelierMontage</b> les outils du logiciel et le moteur vidéo Remotion (gratuit pour une personne ou une entreprise de 3 personnes au plus). Aucun compte n'est touché.</p>
+  <div class="pied"><span>Atelier montage · guide d'installation</span><span>Page 7 sur 7</span></div>
+</section>
+
+</body>
+</html>
