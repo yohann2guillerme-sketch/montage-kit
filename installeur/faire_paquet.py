@@ -14,6 +14,10 @@ import zipfile
 sortie = sys.argv[1]
 fichiers = subprocess.run(["git", "ls-files", "-z"], capture_output=True, check=True).stdout.decode().split("\0")
 fichiers = [f for f in fichiers if f and not f.startswith(".github/")]
+# le guide PDF est fabriqué (node installeur/faire_guide.js installeur/Guide-installation-Windows.pdf), pas suivi par git
+import os
+if os.path.exists("installeur/Guide-installation-Windows.pdf"):
+    fichiers.append("installeur/Guide-installation-Windows.pdf")
 tampon = io.BytesIO()
 with zipfile.ZipFile(tampon, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
     for f in fichiers:
