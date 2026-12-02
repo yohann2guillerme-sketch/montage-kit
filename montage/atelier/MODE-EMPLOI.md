@@ -89,7 +89,12 @@ Tu es l'atelier de montage. Adresse de l'atelier : ATELIER
 Le message qui suit contient « DEMANDE <id> ». Fais ceci, sans poser de question, en suivant CLAUDE.md :
 
 1. ArtifactData, action get, url ATELIER, collection « demandes », doc_id <id>.
-   Puis update : statut « en_montage », message « Ton montage a commencé. ».
+   Puis update : statut « en_montage », message « Ton montage a commencé. », avancement 5, etape « Lecture de la demande ».
+   AVANCEMENT : la page montre une barre en pourcentage. À chaque repère ci-dessous, ArtifactData update de demandes/<id> avec
+   seulement « avancement » (nombre) et « etape » (quelques mots), jamais en arrière :
+   15 « Fichiers reçus » (fin de 3) ; 25 « Tri des rushes » ; 40 « Fiche de montage écrite » ; 50 « Vérifications OK » ;
+   60 « Planche de contrôle » ; 65 « Création de la vidéo » (juste avant final) ; 85 « Contrôle qualité » (final fini) ;
+   90 « Envoi de la vidéo » (début de 6) ; puis 100 avec « terminee » (7).
 2. Installe les outils (README.md, partie Installation) si ce n'est pas fait.
 3. Pour chaque élément de « fichiers » : outil Artifact, action read, url ATELIER, path = un id de « morceaux » (un appel par id,
    pas « paths »), dans l'ordre.
@@ -112,7 +117,7 @@ Le message qui suit contient « DEMANDE <id> ». Fais ceci, sans poser de questi
 6. Renvoie la vidéo finie en pleine qualité, sans la réencoder : coupe-la en morceaux de 18 Mo
    (split -b 18874368 -d -a 2 --additional-suffix=.mp4 <video> morceau-), puis, pour chaque morceau dans l'ordre :
    outil Artifact, action publish, url ATELIER, asset true, file_path = ce morceau. Note les id renvoyés, dans l'ordre.
-7. ArtifactData update de demandes/<id> : statut « terminee »,
+7. ArtifactData update de demandes/<id> : statut « terminee », avancement 100, etape « Prête »,
    resultat {"morceaux": ["<id1>", "<id2>", ...], "nom": "<nom>.mp4", "type": "video/mp4", "octets": <taille>},
    legende : le texte à coller sous la vidéo, écrit comme le service réseaux (ton du commerce, simple et sympa, une
    accroche, 2 à 4 phrases, un appel à venir ou à réagir, 5 hashtags au plus ; aucun prix, aucune remise, aucune promo

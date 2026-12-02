@@ -52,6 +52,9 @@ textarea:focus,input:focus,.chip:focus-visible,.btn:focus-visible,.drop:focus-wi
 .msg.bad{background:var(--bad-bg);color:var(--bad)}
 .bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--vif);transition:width .3s}
+.avance{display:flex;flex-direction:column;gap:6px;margin:4px 0}
+.avance-ligne{display:flex;justify-content:space-between;gap:10px;font-size:.9rem}
+.avance-ligne b{color:var(--vif);font-variant-numeric:tabular-nums}
 .list{display:flex;flex-direction:column;gap:14px}
 .job{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .job-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
@@ -271,6 +274,15 @@ const STATUTS = {
   erreur:{t:"Problème", c:"bad"}
 };
 
+/* Barre d'avancement : la session de montage écrit « avancement » (0 à 100) et « etape » à chaque étape (MODE-EMPLOI). */
+const EN_COURS={preparation:[1,"Envoi des fichiers…"], a_envoyer:[0,"Pas encore parti"], en_attente:[2,"Ton Claude va commencer…"], modification:[2,"Modification : ton Claude va reprendre…"], en_montage:[5,"Montage en cours…"]};
+function avancementDe(j){
+  const d=EN_COURS[j.statut]; if(!d) return null;
+  let pct=Number(j.avancement); if(!isFinite(pct)||pct<=0) pct=d[0];
+  pct=Math.max(0,Math.min(99,Math.round(pct)));
+  return {pct, texte:(j.statut==="en_montage"||j.statut==="modification")&&j.etape ? String(j.etape) : d[1]};
+}
+
 /* ---------- choix ---------- */
 function chipGroup(id){
   $(id).addEventListener("click", e=>{
@@ -418,7 +430,7 @@ $("form").addEventListener("submit", async e=>{
       const demande={ type:typeM, format:(TYPES[typeM]||TYPES.Reel).format, ...commun };
       const ref=db.collection("demandes").doc();
       const maintenant=new Date().toISOString();
-      await ref.set({ ...demande, fichiers, statut:"preparation", creeLe:maintenant, majLe:maintenant, modifications:[], resultat:null, message:"" });
+      await ref.set({ ...demande, fichiers, statut:"preparation", creeLe:maintenant, majLe:maintenant, modifications:[], resultat:null, message:"", avancement:0, etape:"" });
       lot.push({ref, demande});
     }
     resetForm(); categorie=types[0]; render(); onglet("videos");
@@ -1022,6 +1034,19 @@ function render(){
     top.append(info,pill); card.append(top);
 
     const c=document.createElement("p"); c.className="hint"; c.textContent=j.contenu||""; card.append(c);
+    const av=avancementDe(j);
+    if(av){
+      const z=document.createElement("div"); z.className="avance";
+      const l=document.createElement("div"); l.className="avance-ligne";
+      const t=document.createElement("span"); t.textContent=av.texte;
+      const n=document.createElement("b"); n.textContent=av.pct+" %";
+      l.append(t,n);
+      const barre=document.createElement("div"); barre.className="bar"; barre.setAttribute("role","progressbar"); barre.setAttribute("aria-valuemin","0"); barre.setAttribute("aria-valuemax","100"); barre.setAttribute("aria-valuenow",String(av.pct));
+      const i=document.createElement("i"); i.style.width=av.pct+"%"; barre.append(i);
+      z.append(l,barre);
+      if(j.majLe){ const q=document.createElement("p"); q.className="meta"; q.textContent="Mis à jour "+fmtDate(j.majLe); z.append(q); }
+      card.append(z);
+    }
     if(j.message){ const mm=document.createElement("div"); mm.className="msg "+(j.statut==="erreur"?"bad":"info"); mm.textContent=j.message; card.append(mm); }
 
     if(j.statut==="a_envoyer"||j.statut==="erreur"){
@@ -1062,7 +1087,7 @@ function render(){
         b.disabled=true; try{ const m={texte:t, le:new Date().toISOString()}; const pt=points[j.id];
           if(pt){ m.point={t:pt.t, x:pt.x, y:pt.y}; try{ const img=await imagePointee(pt); if(img){ const up=await assets.upload(img,{type:"image/jpeg"}); m.image=up.id; } }catch(e){} }
           const mods=(j.modifications||[]).concat([m]); delete points[j.id];
-          await db.collection("demandes").doc(j.id).update({modifications:mods, statut:"modification", message:"", majLe:new Date().toISOString()});
+          await db.collection("demandes").doc(j.id).update({modifications:mods, statut:"modification", message:"", avancement:0, etape:"", majLe:new Date().toISOString()});
           await lancer(j.id, "modification"); }
         catch(e){ note.textContent="L'envoi a échoué, réessaie."; b.disabled=false; } });
       box.append(lieu,ta,go,note); card.append(box);
@@ -1152,12 +1177,11 @@ async function recuperer(j, btn){
 }
 
 /* ---------- Tout installer : le paquet (zip en base64) est publié à côté de la page ---------- */
-let estMac=/Macintosh|Mac OS X/.test(navigator.userAgent)&&!/iPhone|iPad/.test(navigator.userAgent);
+let estMac=false;   // Antoine est sur Windows 11 : toujours Windows, même ouvert depuis un Mac ; le lien « Tu es sur Mac ? » montre les étapes Mac
 function montrerEtapes(mac){
   $("installe-etapes").hidden=mac; $("installe-etapes-mac").hidden=!mac;
   $("installe-autre").textContent=mac?"Tu es sur Windows ?":"Tu es sur Mac ?";
 }
-if(estMac){ $("tout-installer").textContent="Tout installer sur mon Mac"; }
 $("installe-autre").addEventListener("click",()=>{ estMac=!estMac; montrerEtapes(estMac); });
 $("tout-installer").addEventListener("click", async ()=>{
   const b=$("tout-installer"), m=$("installe-msg"); b.disabled=true; const old=b.textContent; b.textContent="Préparation du paquet…";
